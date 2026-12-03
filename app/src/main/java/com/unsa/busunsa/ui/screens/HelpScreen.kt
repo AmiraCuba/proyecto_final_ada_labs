@@ -1,0 +1,112 @@
+package com.unsa.busunsa.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.unsa.busunsa.ui.components.*
+
+private val steps = listOf(
+    "Mira dónde está tu bus" to "El mapa y la lista muestran su posición y tiempo de llegada.",
+    "Elige tu paradero favorito" to "Guarda tu ruta y paradero desde Rutas o desde tu Perfil.",
+    "Activa los avisos" to "Recibe alertas con vibración o voz cuando tu bus esté cerca.",
+    "Personaliza la accesibilidad" to "Ajusta texto, contraste y vibración en Perfil."
+)
+
+private val faqs = listOf(
+    "¿Cómo cambio mi paradero?" to "Ve a Perfil, toca tu ruta y elige Editar.",
+    "¿El tiempo de llegada es exacto?" to "Es una estimación que se actualiza cada 15 segundos según la ubicación del bus.",
+    "¿Qué significan los estados de aforo?" to "Hay asientos, Casi lleno y Lleno: indican cuánta gente va en el bus informada por el conductor.",
+    "¿Cómo activo los avisos por voz?" to "En Perfil > Accesibilidad activa \"Aviso por voz\".",
+    "¿Qué hago si perdí un objeto?" to "Escribe a transporte@unsa.edu.pe indicando ruta, hora y descripción del objeto."
+)
+
+@Composable
+fun HelpScreen(onBack: () -> Unit) {
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    var open by rememberSaveable { mutableIntStateOf(0) }
+
+    Column(Modifier.fillMaxSize()) {
+        ScreenTopBar("Ayuda", "Aprende a usar BusUNSA", onBack)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AppCard {
+                Text("PASO ${step + 1} DE ${steps.size}", fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.CenterHorizontally), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(12.dp))
+                Box(
+                    Modifier.align(Alignment.CenterHorizontally).size(100.dp).clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Filled.Map, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary) }
+                Spacer(Modifier.height(12.dp))
+                Text(steps[step].first, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Text(steps[step].second, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    steps.indices.forEach { i ->
+                        Box(Modifier.size(if (i == step) 18.dp else 7.dp, 7.dp).clip(CircleShape)
+                            .background(if (i == step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { if (step > 0) step-- }, enabled = step > 0) { Text("Anterior") }
+                    Button(
+                        onClick = { if (step < steps.lastIndex) step++ else onBack() },
+                        shape = RoundedCornerShape(10.dp)
+                    ) { Text(if (step < steps.lastIndex) "Siguiente" else "Listo") }
+                }
+            }
+
+            SectionLabel("PREGUNTAS FRECUENTES")
+            AppCard(contentPadding = 0.dp) {
+                faqs.forEachIndexed { i, (q, a) ->
+                    Column(Modifier.clickable { open = if (open == i) -1 else i }.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(q, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Icon(if (open == i) Icons.Filled.Remove else Icons.Filled.Add, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                        }
+                        if (open == i) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(a, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (i < faqs.lastIndex) HorizontalDivider()
+                }
+            }
+
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary).padding(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Email, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Contacto", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("transporte@unsa.edu.pe", color = Color.White, fontSize = 13.sp)
+                Text("Central: (054) 391911", color = Color.White, fontSize = 13.sp)
+            }
+        }
+    }
+}
