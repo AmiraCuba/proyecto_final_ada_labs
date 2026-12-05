@@ -33,8 +33,8 @@ object MockData {
     )
 
     val buses = listOf(
-        Bus("Bus 08", 1, 7, Occupancy.ALMOST, 2, 76),
-        Bus("Bus 12", 2, 12, Occupancy.SEATS, 2, 40)
+        BusUi("Bus 08", 1, 7, Occupancy.ALMOST, 2, 76),
+        BusUi("Bus 12", 2, 12, Occupancy.SEATS, 2, 40)
     )
 
     val alerts = listOf(

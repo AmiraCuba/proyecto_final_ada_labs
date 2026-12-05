@@ -21,7 +21,7 @@ data class BusRoute(
     val stops: List<RouteStop>
 )
 
-data class Bus(
+data class BusUi(
     val code: String,
     val routeId: Int,
     val minutes: Int,

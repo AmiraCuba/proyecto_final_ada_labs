@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.unsa.busunsa.data.Bus
+import com.unsa.busunsa.data.BusUi
 import com.unsa.busunsa.data.MockData
 import com.unsa.busunsa.ui.AppViewModel
 import com.unsa.busunsa.ui.components.*
@@ -245,7 +245,7 @@ private fun ListView(vm: AppViewModel, onBusClick: (Int) -> Unit, onMap: () -> U
 }
 
 @Composable
-private fun BusArrivalCard(bus: Bus, onBusClick: (Int) -> Unit) {
+private fun BusArrivalCard(bus: BusUi, onBusClick: (Int) -> Unit) {
     val route = MockData.route(bus.routeId)
     AppCard(onClick = { onBusClick(bus.routeId) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
