@@ -21,9 +21,13 @@ data class BusPosicion(
     val timestamp: Long        // ms epoch
 )
 
-enum class Sentido { IDA, VUELTA;
+/**
+ * HACIA_UNSA: salida de la mañana, de la terminal hacia la UNSA (recorre `siguiente`).
+ * DESDE_UNSA: el resto del día, de la UNSA hacia la terminal (recorre `anterior`).
+ */
+enum class Sentido { HACIA_UNSA, DESDE_UNSA;
     companion object {
-        fun desde(valor: String?): Sentido = if (valor == "vuelta") VUELTA else IDA
+        fun desde(valor: String?): Sentido = if (valor == "desde_unsa") DESDE_UNSA else HACIA_UNSA
     }
 }
 

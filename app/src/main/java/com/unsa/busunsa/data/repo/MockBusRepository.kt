@@ -15,7 +15,9 @@ import kotlin.random.Random
  */
 class MockBusRepository(
     private val context: Context,
-    private val intervaloMs: Long = 5_000
+    private val intervaloMs: Long = 5_000,
+    /** HACIA_UNSA = salida de la mañana; DESDE_UNSA = resto del día (recorrido invertido). */
+    private val sentido: Sentido = Sentido.HACIA_UNSA
 ) : BusRepository {
 
     private class BusSimulado(
@@ -24,9 +26,12 @@ class MockBusRepository(
     )
 
     override fun observarBuses(): Flow<List<BusPosicion>> = flow {
+        // El GeoJSON va de la terminal a la UNSA; para DESDE_UNSA se recorre al revés.
+        fun recorrido(asset: String) =
+            leerRecorrido(asset).let { if (sentido == Sentido.DESDE_UNSA) it.reversed() else it }
         val buses = listOf(
-            BusSimulado("bus08", 1, leerRecorrido("rutas/cono_norte.geojson"), km = 0.0, ingresos = 20),
-            BusSimulado("bus12", 2, leerRecorrido("rutas/cono_sur.geojson"), km = 0.0, ingresos = 8)
+            BusSimulado("bus08", 1, recorrido("rutas/cono_norte.geojson"), km = 0.0, ingresos = 20),
+            BusSimulado("bus12", 2, recorrido("rutas/cono_sur.geojson"), km = 0.0, ingresos = 8)
         )
         while (true) {
             val ahora = System.currentTimeMillis()
@@ -39,7 +44,7 @@ class MockBusRepository(
                     busId = b.busId, rutaId = b.rutaId, lat = lat, lng = lng,
                     // 1 de cada 10 lecturas con error alto, para probar el filtro de 50 m (RF07)
                     accuracy = if (Random.nextDouble() < 0.1) 80.0 else Random.nextDouble(5.0, 20.0),
-                    velocidad = velocidad, sentido = Sentido.IDA,
+                    velocidad = velocidad, sentido = sentido,
                     ingresos = b.ingresos, capacidad = b.capacidad,
                     enServicio = true, timestamp = ahora
                 )
