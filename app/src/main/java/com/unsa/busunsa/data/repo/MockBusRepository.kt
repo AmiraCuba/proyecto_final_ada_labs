@@ -16,7 +16,7 @@ import kotlin.random.Random
 class MockBusRepository(
     private val context: Context,
     private val intervaloMs: Long = 5_000,
-    /** HACIA_UNSA = salida de la mañana; DESDE_UNSA = resto del día (recorrido invertido). */
+    /** HACIA_UNSA = salida de la mañana; DESDE_UNSA = regreso (otro recorrido). */
     private val sentido: Sentido = Sentido.HACIA_UNSA
 ) : BusRepository {
 
@@ -26,12 +26,12 @@ class MockBusRepository(
     )
 
     override fun observarBuses(): Flow<List<BusPosicion>> = flow {
-        // El GeoJSON va de la terminal a la UNSA; para DESDE_UNSA se recorre al revés.
-        fun recorrido(asset: String) =
-            leerRecorrido(asset).let { if (sentido == Sentido.DESDE_UNSA) it.reversed() else it }
+        // Cada sentido tiene su propio GeoJSON (el regreso no es la ida al revés).
+        val sufijo = if (sentido == Sentido.HACIA_UNSA) "hacia_unsa" else "desde_unsa"
+        fun recorrido(ruta: String) = leerRecorrido("rutas/${ruta}_$sufijo.geojson")
         val buses = listOf(
-            BusSimulado("bus08", 1, recorrido("rutas/cono_norte.geojson"), km = 0.0, ingresos = 20),
-            BusSimulado("bus12", 2, recorrido("rutas/cono_sur.geojson"), km = 0.0, ingresos = 8)
+            BusSimulado("bus08", 1, recorrido("cono_norte"), km = 0.0, ingresos = 20),
+            BusSimulado("bus12", 2, recorrido("cono_sur"), km = 0.0, ingresos = 8)
         )
         while (true) {
             val ahora = System.currentTimeMillis()

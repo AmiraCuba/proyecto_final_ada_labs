@@ -44,7 +44,7 @@ Ruta en la base de datos: `/buses/{busId}`. El simulador **sobrescribe** el nodo
 | `lng` | double | grados decimales (WGS84) | Sí | Longitud. En Arequipa ≈ −71.5 a −71.6. |
 | `accuracy` | double | **metros** | Sí | Precisión de la lectura GPS. La app **descarta** lecturas con `accuracy > 50` (RF07). |
 | `velocidad` | double | **km/h** | Sí | Velocidad instantánea. La app calcula el promedio de las últimas 5 lecturas para el ETA. |
-| `sentido` | string | `"hacia_unsa"` o `"desde_unsa"` | Sí | `hacia_unsa` = salida de la mañana, de la terminal a la UNSA (recorre `siguiente`). `desde_unsa` = resto del día, de la UNSA a la terminal (recorre `anterior`). Ambas rutas, mismos paraderos. |
+| `sentido` | string | `"hacia_unsa"` o `"desde_unsa"` | Sí | `hacia_unsa` = salida de la mañana (06:00), de la zona de origen a la UNSA. `desde_unsa` = regreso (13:00, 18:00, 21:00), de la UNSA a la zona de origen. **Cada sentido tiene su propia lista de paraderos** (ver sección 3). |
 | `ingresos` | int | conteo ≥ 0 | Sí | Personas que registraron su entrada en este recorrido. **Solo el número**, sin identidad (RNF05). |
 | `capacidad` | int | asientos > 0 | Sí | Capacidad del bus. |
 | `enServicio` | boolean | `true` / `false` | Sí | `false` cuando el recorrido terminó; la app oculta el bus. |
@@ -57,32 +57,36 @@ Ruta en la base de datos: `/buses/{busId}`. El simulador **sobrescribe** el nodo
   - `0.60 ≤ pct < 0.90` → `Casi lleno`
   - `pct ≥ 0.90` → `Lleno`
 - **Lectura obsoleta:** si `ahora − timestamp > 60 000 ms`, la app muestra "Sin señal del bus".
-- **Sentido y paradero del estudiante:** en `hacia_unsa` el paradero favorito está *antes* de la UNSA, y en `desde_unsa` está *después*. El ETA suma los tramos desde el bus hasta ese paradero siguiendo `siguiente` o `anterior` según `sentido`. Si el bus ya pasó el paradero en su sentido actual, la app muestra "Ya pasó".
+- **Sentido y paradero del estudiante:** en `hacia_unsa` el paradero favorito está *antes* de la UNSA, y en `desde_unsa` está *después*. El ETA usa la lista del archivo que corresponde a `rutaId` + `sentido` y suma los tramos desde el bus hasta ese paradero siguiendo `siguiente`. Si el bus ya pasó el paradero en su sentido actual, la app muestra "Ya pasó".
 - **Frecuencia de envío del simulador:** cada **5 s** (deja margen para cumplir RNF01).
 
 ## 3. Rutas y paraderos (archivos GeoJSON)
 
-Las rutas **no** van en Firebase: son fijas y viven en archivos del repositorio.
+Las rutas **no** van en Firebase: son fijas y viven en archivos del repositorio. **Hay un archivo por ruta y por sentido**, porque el recorrido de regreso no es el de la mañana al revés (tiene otras calles y otros paraderos):
 
-- `rutas/cono_norte.geojson` y `rutas/cono_sur.geojson`, en la raíz del repo, para el simulador en Python.
-- Una copia en `app/src/main/assets/rutas/` para la app.
+| Archivo | Recorrido | Salidas |
+|---|---|---|
+| `cono_norte_hacia_unsa.geojson` | Hospital Docente UNSA → … → Área de Ingenierías (14 paraderos) | 06:00 |
+| `cono_norte_desde_unsa.geojson` | 3 puntos del campus → … → Puente peatonal de Ciudad de Dios (15 paraderos) | 13:00, 18:00, 21:00 |
+| `cono_sur_hacia_unsa.geojson` | Cruce del Penal de Socabaya → … → Área de Ingenierías (13 paraderos) | 06:00 |
+| `cono_sur_desde_unsa.geojson` | 3 puntos del campus → … → Cruce del Penal de Socabaya (20 paraderos) | 18:00, 21:00 (**sin salida de 13:00**) |
 
-Cada archivo es un `FeatureCollection` con:
+Ubicación: `rutas/` en la raíz del repo (para el simulador en Python) y una copia en `app/src/main/assets/rutas/` (para la app).
 
-1. **Un** `LineString` con `properties.tipo = "recorrido"`: el trazado que sigue el simulador y que dibuja el mapa.
-2. **Varios** `Point` con `properties.tipo = "paradero"`: los nodos de la lista doblemente enlazada.
+Cada archivo es un `FeatureCollection` con **un** `LineString` (`tipo = "recorrido"`, el trazado) y **varios** `Point` (`tipo = "paradero"`, los nodos de la lista doblemente enlazada de ese sentido). Cada sentido es **su propia lista**: el bus siempre avanza con `siguiente`, de `orden = 1` al último.
 
 | Propiedad | En | Tipo | Ejemplo |
 |---|---|---|---|
 | `tipo` | ambos | string | `"recorrido"` / `"paradero"` |
 | `rutaId` | ambos | int | `1` |
+| `sentido` | ambos | string | `"hacia_unsa"` / `"desde_unsa"` (igual al campo del bus) |
 | `nombre` | ambos | string | `"Av. Venezuela"` |
 | `color` | recorrido | string hex | `"#7A0C0F"` |
-| `salidasDesdeUnsa` | recorrido | lista de `H:mm` | `["13:00","18:00","21:00"]`: horas en que el bus sale de la UNSA hacia la terminal (ambas rutas) |
-| `orden` | paradero | int (1, 2, 3…) | `4`: posición del nodo en la lista, de la terminal (1) a la UNSA (último). Es el orden del sentido `hacia_unsa`; en `desde_unsa` se recorre al revés. |
-| `horaHaciaUnsa` | paradero | string `H:mm` | `"7:05"`: hora programada en la salida de la mañana. Las salidas desde la UNSA están en `salidasDesdeUnsa` (13:00, 18:00 y 21:00); la hora en cada paradero de regreso se obtiene sumando el tiempo de viaje, no se guarda. |
+| `salidas` | recorrido | lista de `H:mm` | `["13:00","18:00","21:00"]` |
+| `orden` | paradero | int (1, 2, 3…) | `4`: posición en la lista de ese sentido |
+| `campus` | paradero | boolean | `true` en los 3 puntos del campus del regreso (Biomédicas → Sociales → Ingenierías); el bus pasa por ellos en ese orden antes de salir a la calle |
 
-Las propiedades `stroke`, `stroke-width` y `marker-color` solo sirven para que geojson.io pinte la ruta; la app y el simulador las ignoran.
+No se guarda hora por paradero: las horas intermedias las calcula el ETA. Las propiedades `stroke`, `stroke-width` y `marker-color` solo sirven para que geojson.io pinte la ruta; la app y el simulador las ignoran.
 
 > ⚠️ **GeoJSON guarda las coordenadas como `[longitud, latitud]`**, al revés que osmdroid (`GeoPoint(lat, lng)`) y que este contrato (`lat`, `lng`). Conviértanlas al leer el archivo.
 
