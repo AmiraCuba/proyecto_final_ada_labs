@@ -40,3 +40,8 @@ Login de prueba: cualquier correo que termine en `@unsa.edu.pe` (ej. `2023123@un
 - Vibración y voz real (Vibrator / TextToSpeech) y notificaciones push.
 - Guardar ajustes con DataStore para que persistan al cerrar la app.
 - Mover los textos a `strings.xml` si quieres soporte de varios idiomas.
+
+## Datos y rutas
+- Formato de datos compartido (simulador ↔ Firebase ↔ app): [docs/CONTRATO_JSON.md](docs/CONTRATO_JSON.md)
+- Rutas (GeoJSON, una por ruta y sentido): `rutas/` para el simulador en Python, y una copia en `app/src/main/assets/rutas/` para la app.
+- Acceso a datos: `data/repo/BusRepository.kt` (`FirebaseBusRepository` y `MockBusRepository`, plan B sin internet).

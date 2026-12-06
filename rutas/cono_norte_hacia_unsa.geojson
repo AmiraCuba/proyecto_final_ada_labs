@@ -1,0 +1,573 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "recorrido",
+        "rutaId": 1,
+        "nombre": "Cono Norte",
+        "sentido": "hacia_unsa",
+        "color": "#7A0C0F",
+        "stroke": "#7A0C0F",
+        "stroke-width": 4,
+        "salidas": [
+          "06:00"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -71.56214,
+            -16.35079
+          ],
+          [
+            -71.56237,
+            -16.35099
+          ],
+          [
+            -71.56405,
+            -16.35047
+          ],
+          [
+            -71.5645,
+            -16.35191
+          ],
+          [
+            -71.56747,
+            -16.35439
+          ],
+          [
+            -71.5667,
+            -16.35525
+          ],
+          [
+            -71.56681,
+            -16.35539
+          ],
+          [
+            -71.56297,
+            -16.35972
+          ],
+          [
+            -71.56239,
+            -16.36074
+          ],
+          [
+            -71.55981,
+            -16.37177
+          ],
+          [
+            -71.55956,
+            -16.37171
+          ],
+          [
+            -71.55901,
+            -16.374
+          ],
+          [
+            -71.55883,
+            -16.37435
+          ],
+          [
+            -71.55733,
+            -16.37609
+          ],
+          [
+            -71.55713,
+            -16.37649
+          ],
+          [
+            -71.55704,
+            -16.37826
+          ],
+          [
+            -71.55653,
+            -16.38254
+          ],
+          [
+            -71.55638,
+            -16.38324
+          ],
+          [
+            -71.55607,
+            -16.38389
+          ],
+          [
+            -71.55268,
+            -16.38783
+          ],
+          [
+            -71.54861,
+            -16.3894
+          ],
+          [
+            -71.54801,
+            -16.39045
+          ],
+          [
+            -71.54918,
+            -16.39293
+          ],
+          [
+            -71.54921,
+            -16.39352
+          ],
+          [
+            -71.54772,
+            -16.39652
+          ],
+          [
+            -71.54748,
+            -16.39737
+          ],
+          [
+            -71.54625,
+            -16.39776
+          ],
+          [
+            -71.54191,
+            -16.39993
+          ],
+          [
+            -71.54158,
+            -16.39964
+          ],
+          [
+            -71.54184,
+            -16.39909
+          ],
+          [
+            -71.54148,
+            -16.39788
+          ],
+          [
+            -71.54079,
+            -16.39678
+          ],
+          [
+            -71.54093,
+            -16.3967
+          ],
+          [
+            -71.5416,
+            -16.39778
+          ],
+          [
+            -71.54215,
+            -16.39949
+          ],
+          [
+            -71.54275,
+            -16.40084
+          ],
+          [
+            -71.54291,
+            -16.40298
+          ],
+          [
+            -71.54356,
+            -16.4041
+          ],
+          [
+            -71.54294,
+            -16.40436
+          ],
+          [
+            -71.54286,
+            -16.4047
+          ],
+          [
+            -71.54259,
+            -16.40472
+          ],
+          [
+            -71.54186,
+            -16.40658
+          ],
+          [
+            -71.54229,
+            -16.40786
+          ],
+          [
+            -71.54121,
+            -16.40871
+          ],
+          [
+            -71.54117,
+            -16.40874
+          ],
+          [
+            -71.54022,
+            -16.40944
+          ],
+          [
+            -71.54039,
+            -16.40968
+          ],
+          [
+            -71.54016,
+            -16.41019
+          ],
+          [
+            -71.53937,
+            -16.41067
+          ],
+          [
+            -71.53901,
+            -16.41142
+          ],
+          [
+            -71.53919,
+            -16.41276
+          ],
+          [
+            -71.53898,
+            -16.41344
+          ],
+          [
+            -71.54043,
+            -16.41387
+          ],
+          [
+            -71.54043,
+            -16.414
+          ],
+          [
+            -71.53824,
+            -16.41347
+          ],
+          [
+            -71.53666,
+            -16.41281
+          ],
+          [
+            -71.53522,
+            -16.4125
+          ],
+          [
+            -71.53386,
+            -16.41116
+          ],
+          [
+            -71.53138,
+            -16.40981
+          ],
+          [
+            -71.52994,
+            -16.40928
+          ],
+          [
+            -71.52822,
+            -16.40896
+          ],
+          [
+            -71.52583,
+            -16.40816
+          ],
+          [
+            -71.52462,
+            -16.40735
+          ],
+          [
+            -71.52331,
+            -16.407
+          ],
+          [
+            -71.52245,
+            -16.40621
+          ],
+          [
+            -71.52098,
+            -16.4054
+          ],
+          [
+            -71.52098,
+            -16.4054
+          ],
+          [
+            -71.51944,
+            -16.40429
+          ],
+          [
+            -71.51993,
+            -16.4035
+          ],
+          [
+            -71.5228,
+            -16.40181
+          ],
+          [
+            -71.52347,
+            -16.40111
+          ],
+          [
+            -71.52501,
+            -16.40237
+          ],
+          [
+            -71.52384,
+            -16.4037
+          ],
+          [
+            -71.52374,
+            -16.40362
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 1,
+        "nombre": "Hospital Docente UNSA",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.56233963256396,
+          -16.350573926494842
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 2,
+        "nombre": "Av. Aviación",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.56477722236417,
+          -16.357589893477055
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 3,
+        "nombre": "Av. Ejército",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.55005501437542,
+          -16.388835551954525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 4,
+        "nombre": "Av. Trinidad Morán",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.54868851110507,
+          -16.391870116520334
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 5,
+        "nombre": "Av. José Abelardo Quiñonez",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.546,
+          -16.39778
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 6,
+        "nombre": "Puente Consuelo",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5428,
+          -16.3995
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 7,
+        "nombre": "Av. La Marina del Cercado",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5426,
+          -16.4005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 8,
+        "nombre": "Óvalo Vallecito",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5424,
+          -16.4052
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 9,
+        "nombre": "Parque Melgar",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5416384,
+          -16.4085308
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 10,
+        "nombre": "Ferroviarios",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.53912561079434,
+          -16.41231405848339
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 11,
+        "nombre": "Av. Venezuela",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.53908159679357,
+          -16.413560366501716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 12,
+        "nombre": "Facultad de Medicina de la UNSA",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.53470294289838,
+          -16.412410544853465
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 13,
+        "nombre": "Campus Área de Sociales",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.520864,
+          -16.4053908
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "hacia_unsa",
+        "orden": 14,
+        "nombre": "Área de Ingenierías",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.523596,
+          -16.403766
+        ]
+      }
+    }
+  ]
+}

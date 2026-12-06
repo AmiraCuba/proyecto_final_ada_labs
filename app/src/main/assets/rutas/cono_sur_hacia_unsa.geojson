@@ -1,0 +1,583 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "recorrido",
+        "rutaId": 2,
+        "nombre": "Cono Sur",
+        "sentido": "hacia_unsa",
+        "color": "#C2570C",
+        "stroke": "#C2570C",
+        "stroke-width": 4,
+        "salidas": [
+          "06:00"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -71.50435,
+            -16.48729
+          ],
+          [
+            -71.50153,
+            -16.48652
+          ],
+          [
+            -71.50118,
+            -16.48363
+          ],
+          [
+            -71.50084,
+            -16.48286
+          ],
+          [
+            -71.5001,
+            -16.48219
+          ],
+          [
+            -71.49929,
+            -16.47934
+          ],
+          [
+            -71.49777,
+            -16.47525
+          ],
+          [
+            -71.49565,
+            -16.47024
+          ],
+          [
+            -71.49465,
+            -16.46868
+          ],
+          [
+            -71.494,
+            -16.46669
+          ],
+          [
+            -71.49374,
+            -16.46545
+          ],
+          [
+            -71.49332,
+            -16.46473
+          ],
+          [
+            -71.49328,
+            -16.46336
+          ],
+          [
+            -71.49225,
+            -16.46247
+          ],
+          [
+            -71.4911,
+            -16.46199
+          ],
+          [
+            -71.49103,
+            -16.46109
+          ],
+          [
+            -71.49161,
+            -16.46087
+          ],
+          [
+            -71.49211,
+            -16.45923
+          ],
+          [
+            -71.49287,
+            -16.45874
+          ],
+          [
+            -71.49462,
+            -16.4563
+          ],
+          [
+            -71.49482,
+            -16.45452
+          ],
+          [
+            -71.49563,
+            -16.45261
+          ],
+          [
+            -71.49589,
+            -16.45067
+          ],
+          [
+            -71.49799,
+            -16.44874
+          ],
+          [
+            -71.50106,
+            -16.44656
+          ],
+          [
+            -71.50476,
+            -16.44462
+          ],
+          [
+            -71.50598,
+            -16.44466
+          ],
+          [
+            -71.50854,
+            -16.44437
+          ],
+          [
+            -71.5127,
+            -16.44341
+          ],
+          [
+            -71.51534,
+            -16.4437
+          ],
+          [
+            -71.51749,
+            -16.44376
+          ],
+          [
+            -71.51746,
+            -16.44326
+          ],
+          [
+            -71.51851,
+            -16.44319
+          ],
+          [
+            -71.51857,
+            -16.44203
+          ],
+          [
+            -71.51956,
+            -16.44204
+          ],
+          [
+            -71.5197,
+            -16.44192
+          ],
+          [
+            -71.52043,
+            -16.44034
+          ],
+          [
+            -71.52035,
+            -16.43976
+          ],
+          [
+            -71.52057,
+            -16.43888
+          ],
+          [
+            -71.52057,
+            -16.43786
+          ],
+          [
+            -71.52101,
+            -16.43673
+          ],
+          [
+            -71.52213,
+            -16.43485
+          ],
+          [
+            -71.52261,
+            -16.43304
+          ],
+          [
+            -71.52324,
+            -16.43138
+          ],
+          [
+            -71.52401,
+            -16.42706
+          ],
+          [
+            -71.52448,
+            -16.42544
+          ],
+          [
+            -71.52437,
+            -16.42528
+          ],
+          [
+            -71.52476,
+            -16.42369
+          ],
+          [
+            -71.52616,
+            -16.41943
+          ],
+          [
+            -71.52763,
+            -16.41547
+          ],
+          [
+            -71.52774,
+            -16.4141
+          ],
+          [
+            -71.52794,
+            -16.41405
+          ],
+          [
+            -71.53106,
+            -16.41602
+          ],
+          [
+            -71.53241,
+            -16.41668
+          ],
+          [
+            -71.53293,
+            -16.41677
+          ],
+          [
+            -71.53386,
+            -16.4156
+          ],
+          [
+            -71.53487,
+            -16.4134
+          ],
+          [
+            -71.53512,
+            -16.41254
+          ],
+          [
+            -71.53509,
+            -16.41235
+          ],
+          [
+            -71.53428,
+            -16.41149
+          ],
+          [
+            -71.53248,
+            -16.41037
+          ],
+          [
+            -71.53096,
+            -16.40962
+          ],
+          [
+            -71.52994,
+            -16.40928
+          ],
+          [
+            -71.52822,
+            -16.40896
+          ],
+          [
+            -71.52583,
+            -16.40816
+          ],
+          [
+            -71.52462,
+            -16.40735
+          ],
+          [
+            -71.52339,
+            -16.40704
+          ],
+          [
+            -71.52245,
+            -16.40621
+          ],
+          [
+            -71.52074,
+            -16.40526
+          ],
+          [
+            -71.51944,
+            -16.40429
+          ],
+          [
+            -71.51944,
+            -16.40429
+          ],
+          [
+            -71.51868,
+            -16.40386
+          ],
+          [
+            -71.51808,
+            -16.40373
+          ],
+          [
+            -71.51732,
+            -16.40333
+          ],
+          [
+            -71.51632,
+            -16.40313
+          ],
+          [
+            -71.51624,
+            -16.40301
+          ],
+          [
+            -71.52159,
+            -16.39941
+          ],
+          [
+            -71.52187,
+            -16.39979
+          ],
+          [
+            -71.52501,
+            -16.40237
+          ],
+          [
+            -71.52384,
+            -16.4037
+          ],
+          [
+            -71.52374,
+            -16.40362
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 1,
+        "nombre": "Cruce del Penal de Socabaya (Reservorio)",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.50433098691359,
+          -16.487358419606803
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 2,
+        "nombre": "Av. Characato",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5001,
+          -16.48219
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 3,
+        "nombre": "Av. Sabandía",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.49433574915247,
+          -16.45688630986467
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 4,
+        "nombre": "Av. Simón Bolívar",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5127,
+          -16.44341
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 5,
+        "nombre": "Mercado 3 de Octubre",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.51789777896289,
+          -16.443241293888278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 6,
+        "nombre": "Av. Dolores",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.52484851149394,
+          -16.42271393526658
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 7,
+        "nombre": "Av. Los Incas",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.52845068809924,
+          -16.414743531442074
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 8,
+        "nombre": "Av. Daniel Alcides Carrión (Facultad de Medicina)",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.53472847200776,
+          -16.41366932670513
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 9,
+        "nombre": "Av. Virgen del Pilar (Área de Sociales)",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.52940101299552,
+          -16.409176392874667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 10,
+        "nombre": "Cooperativa Universitaria",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5194563,
+          -16.4042601
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 11,
+        "nombre": "La Negrita",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.51810828701068,
+          -16.401735993853876
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 12,
+        "nombre": "Independencia",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.52429131353871,
+          -16.401763622924427
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 2,
+        "sentido": "hacia_unsa",
+        "orden": 13,
+        "nombre": "Área de Ingenierías",
+        "marker-color": "#C2570C"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.523596,
+          -16.403766
+        ]
+      }
+    }
+  ]
+}

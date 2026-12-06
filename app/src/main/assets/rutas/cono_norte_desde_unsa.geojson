@@ -1,0 +1,556 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "recorrido",
+        "rutaId": 1,
+        "nombre": "Cono Norte",
+        "sentido": "desde_unsa",
+        "color": "#7A0C0F",
+        "stroke": "#7A0C0F",
+        "stroke-width": 4,
+        "salidas": [
+          "13:00",
+          "18:00",
+          "21:00"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -71.53446,
+            -16.41169
+          ],
+          [
+            -71.53369,
+            -16.41106
+          ],
+          [
+            -71.53096,
+            -16.40962
+          ],
+          [
+            -71.52994,
+            -16.40928
+          ],
+          [
+            -71.52748,
+            -16.40873
+          ],
+          [
+            -71.5257,
+            -16.4081
+          ],
+          [
+            -71.52462,
+            -16.40735
+          ],
+          [
+            -71.52339,
+            -16.40704
+          ],
+          [
+            -71.52245,
+            -16.40621
+          ],
+          [
+            -71.52072,
+            -16.40525
+          ],
+          [
+            -71.51944,
+            -16.40429
+          ],
+          [
+            -71.51993,
+            -16.4035
+          ],
+          [
+            -71.5228,
+            -16.40181
+          ],
+          [
+            -71.52347,
+            -16.40111
+          ],
+          [
+            -71.52444,
+            -16.4019
+          ],
+          [
+            -71.52474,
+            -16.40157
+          ],
+          [
+            -71.52622,
+            -16.3999
+          ],
+          [
+            -71.52031,
+            -16.39516
+          ],
+          [
+            -71.52627,
+            -16.39051
+          ],
+          [
+            -71.52686,
+            -16.38954
+          ],
+          [
+            -71.5289,
+            -16.39112
+          ],
+          [
+            -71.53009,
+            -16.39127
+          ],
+          [
+            -71.53118,
+            -16.39185
+          ],
+          [
+            -71.53265,
+            -16.39181
+          ],
+          [
+            -71.53413,
+            -16.39206
+          ],
+          [
+            -71.53551,
+            -16.39317
+          ],
+          [
+            -71.5362,
+            -16.39313
+          ],
+          [
+            -71.53728,
+            -16.39247
+          ],
+          [
+            -71.53794,
+            -16.3924
+          ],
+          [
+            -71.53835,
+            -16.39251
+          ],
+          [
+            -71.53862,
+            -16.3928
+          ],
+          [
+            -71.53922,
+            -16.39496
+          ],
+          [
+            -71.53975,
+            -16.39565
+          ],
+          [
+            -71.53966,
+            -16.39577
+          ],
+          [
+            -71.53909,
+            -16.39502
+          ],
+          [
+            -71.53872,
+            -16.39351
+          ],
+          [
+            -71.53856,
+            -16.39345
+          ],
+          [
+            -71.53829,
+            -16.39371
+          ],
+          [
+            -71.53781,
+            -16.39387
+          ],
+          [
+            -71.53752,
+            -16.39346
+          ],
+          [
+            -71.53762,
+            -16.39326
+          ],
+          [
+            -71.53945,
+            -16.3926
+          ],
+          [
+            -71.53955,
+            -16.3924
+          ],
+          [
+            -71.53973,
+            -16.39244
+          ],
+          [
+            -71.55238,
+            -16.38792
+          ],
+          [
+            -71.55281,
+            -16.38766
+          ],
+          [
+            -71.55571,
+            -16.38429
+          ],
+          [
+            -71.55625,
+            -16.38336
+          ],
+          [
+            -71.55678,
+            -16.37972
+          ],
+          [
+            -71.55703,
+            -16.37639
+          ],
+          [
+            -71.55861,
+            -16.37442
+          ],
+          [
+            -71.55892,
+            -16.37383
+          ],
+          [
+            -71.56202,
+            -16.36079
+          ],
+          [
+            -71.56271,
+            -16.35951
+          ],
+          [
+            -71.56806,
+            -16.35353
+          ],
+          [
+            -71.56831,
+            -16.35372
+          ],
+          [
+            -71.56932,
+            -16.35265
+          ],
+          [
+            -71.56932,
+            -16.35265
+          ],
+          [
+            -71.57758,
+            -16.34345
+          ],
+          [
+            -71.57728,
+            -16.34322
+          ],
+          [
+            -71.57794,
+            -16.34289
+          ],
+          [
+            -71.57861,
+            -16.34274
+          ],
+          [
+            -71.58408,
+            -16.34258
+          ],
+          [
+            -71.58539,
+            -16.34235
+          ],
+          [
+            -71.5866,
+            -16.34178
+          ],
+          [
+            -71.58958,
+            -16.33947
+          ],
+          [
+            -71.59013,
+            -16.33877
+          ],
+          [
+            -71.59055,
+            -16.33799
+          ],
+          [
+            -71.59498,
+            -16.32685
+          ],
+          [
+            -71.59822,
+            -16.32151
+          ],
+          [
+            -71.60683,
+            -16.31514
+          ],
+          [
+            -71.61391,
+            -16.30834
+          ],
+          [
+            -71.61325,
+            -16.30777
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 1,
+        "nombre": "Puerta Av. Virgen del Pilar (Biomédicas)",
+        "marker-color": "#7A0C0F",
+        "campus": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.534452,
+          -16.4117
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 2,
+        "nombre": "Puerta Av. Venezuela (Sociales)",
+        "marker-color": "#7A0C0F",
+        "campus": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.520704,
+          -16.405271
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 3,
+        "nombre": "Estadio Ho Chi Minh (Ingenierías)",
+        "marker-color": "#7A0C0F",
+        "campus": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.524028,
+          -16.401569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 4,
+        "nombre": "Av. La Salle",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5252055,
+          -16.4011671
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 5,
+        "nombre": "Av. Goyeneche",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.52617561254692,
+          -16.39988340444355
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 6,
+        "nombre": "Av. Progreso",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.52155919023232,
+          -16.394149543292574
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 7,
+        "nombre": "Av. Juan de la Torre",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.53269770383197,
+          -16.39184892055166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 8,
+        "nombre": "Puente Grau",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.53873318838896,
+          -16.392552144710734
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 9,
+        "nombre": "Av. Ejército",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5451009742602,
+          -16.39050645969861
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 10,
+        "nombre": "Av. Aviación",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.56546386779489,
+          -16.356468892622853
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 11,
+        "nombre": "Río Seco - Cerro Colorado",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.56962389311053,
+          -16.353095968868633
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 12,
+        "nombre": "Entrada Ciudad Municipal",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.59497143256449,
+          -16.326739445460557
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tipo": "paradero",
+        "rutaId": 1,
+        "sentido": "desde_unsa",
+        "orden": 13,
+        "nombre": "Puente peatonal de Ciudad de Dios",
+        "marker-color": "#7A0C0F"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.6137963883904,
+          -16.307925446640958
+        ]
+      }
+    }
+  ]
+}
