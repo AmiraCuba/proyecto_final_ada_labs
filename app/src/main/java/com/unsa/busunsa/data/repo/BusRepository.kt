@@ -22,8 +22,9 @@ data class BusPosicion(
 )
 
 /**
- * HACIA_UNSA: salida de la mañana, de la terminal hacia la UNSA (recorre `siguiente`).
- * DESDE_UNSA: el resto del día, de la UNSA hacia la terminal (recorre `anterior`).
+ * HACIA_UNSA: salida de la mañana, de la terminal hacia la UNSA.
+ * DESDE_UNSA: el resto del día, de la UNSA hacia la terminal.
+ * Cada sentido es otro recorrido (otro GeoJSON, otra lista): en ambos se avanza con `siguiente`.
  */
 enum class Sentido { HACIA_UNSA, DESDE_UNSA;
     companion object {

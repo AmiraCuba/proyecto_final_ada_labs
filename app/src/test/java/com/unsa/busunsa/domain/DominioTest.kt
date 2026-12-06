@@ -1,8 +1,17 @@
 package com.unsa.busunsa.domain
 
+import com.unsa.busunsa.data.CargadorGrafo
 import com.unsa.busunsa.data.Occupancy
+import com.unsa.busunsa.domain.grafo.AStar
+import com.unsa.busunsa.domain.grafo.DatosRutas
+import com.unsa.busunsa.domain.grafo.Dijkstra
+import com.unsa.busunsa.domain.grafo.Grafo
+import com.unsa.busunsa.domain.grafo.Peso
+import com.unsa.busunsa.domain.grafo.porTramos
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.io.File
 
 class DominioTest {
     private val M_POR_GRADO = 111_194.9266
@@ -81,5 +90,149 @@ class DominioTest {
         assertEquals(Occupancy.FULL, Aforo.nivel(96))
         assertEquals(0, Aforo.porcentaje(10, 0))
         assertEquals(100, Aforo.porcentaje(60, 50))
+    }
+
+    @Test fun aforo_umbrales_del_contrato() {
+        // < 60 % hay asientos, 60–89 % casi lleno, >= 90 % lleno (CONTRATO_JSON.md)
+        assertEquals(Occupancy.SEATS, Aforo.nivel(59))
+        assertEquals(Occupancy.ALMOST, Aforo.nivel(60))
+        assertEquals(Occupancy.ALMOST, Aforo.nivel(89))
+        assertEquals(Occupancy.FULL, Aforo.nivel(90))
+    }
+
+    // ------------------------------------------------------------------ A*
+
+    /**
+     * Cuadrícula de 6 x 6 cruces separados ~100 m, calles de doble sentido a 10 m/s,
+     * y una avenida rápida (20 m/s) en la fila 0 para que tiempo y distancia no coincidan.
+     * Los pesos son distancias reales, así que la heurística de A* es admisible.
+     */
+    private fun cuadricula(): Grafo {
+        val g = Grafo()
+        val paso = 100.0 / M_POR_GRADO
+        fun id(f: Int, c: Int) = f * 6 + c
+        for (f in 0 until 6) for (c in 0 until 6) g.agregarNodo(id(f, c), f * paso, c * paso)
+        fun calle(a: Int, b: Int, vel: Double) {
+            val na = g.nodo(a)!!; val nb = g.nodo(b)!!
+            val m = Geo.distanciaM(na.lat, na.lon, nb.lat, nb.lon)
+            g.agregarArista(a, b, m, m / vel)
+            g.agregarArista(b, a, m, m / vel)
+        }
+        for (f in 0 until 6) for (c in 0 until 6) {
+            if (c < 5) calle(id(f, c), id(f, c + 1), if (f == 0) 20.0 else 10.0)
+            if (f < 5) calle(id(f, c), id(f + 1, c), 10.0)
+        }
+        return g
+    }
+
+    private fun datosReales(): DatosRutas {
+        val archivo = File("src/main/assets/grafo.json")      // las pruebas corren desde app/
+        assumeTrue("No se encontró ${archivo.absolutePath}", archivo.exists())
+        return CargadorGrafo.desdeTexto(archivo.readText())
+    }
+
+    @Test fun astar_da_lo_mismo_que_dijkstra_en_la_cuadricula() {
+        val g = cuadricula()
+        for (o in g.ids()) for (d in g.ids()) {
+            val a = AStar.caminoMinimo(g, o, d)!!
+            val dj = Dijkstra.caminoMinimo(g, o, d, Peso.TIEMPO)!!
+            assertEquals("tiempo $o→$d", dj.segundos, a.segundos, 1e-6)
+            assertEquals("distancia $o→$d", dj.metros, a.metros, 1e-6)
+            assertTrue("A* no debe explorar más que Dijkstra ($o→$d)", a.nodosExplorados <= dj.nodosExplorados)
+        }
+    }
+
+    @Test fun astar_da_lo_mismo_que_dijkstra_con_datos_reales() {
+        val datos = datosReales()
+        var exploradosA = 0
+        var exploradosD = 0
+        for (r in datos.recorridos) {
+            for ((p, q) in r.paraderos.zipWithNext()) {
+                val a = AStar.caminoMinimo(datos.grafo, p.nodo, q.nodo)
+                val dj = Dijkstra.caminoMinimo(datos.grafo, p.nodo, q.nodo, Peso.TIEMPO)
+                assertNotNull("A* sin camino ${p.nombre} → ${q.nombre}", a)
+                assertNotNull(dj)
+                assertEquals("${r.nombre} ${r.sentido}: ${p.nombre} → ${q.nombre}", dj!!.segundos, a!!.segundos, 1e-6)
+                assertEquals(dj.metros, a.metros, 0.5)
+                exploradosA += a.nodosExplorados
+                exploradosD += dj.nodosExplorados
+            }
+        }
+        assertTrue("A* exploró $exploradosA y Dijkstra $exploradosD", exploradosA < exploradosD)
+    }
+
+    /** P2: ETA al Mercado 3 de Octubre, Cono Sur ida, con el bus en Av. Characato (paradero 2). */
+    @Test fun p2_eta_al_mercado_3_de_octubre() {
+        val datos = datosReales()
+        val ruta = datos.recorrido(rutaId = 2, ida = true)!!.aRuta()
+        val bus = Bus("bus12", ruta, capacidad = 45, grafo = datos.grafo)
+        val p1 = ruta.cabeza!!
+        val p2 = p1.siguiente!!
+        val mercado = ruta.buscar("Mercado 3 de Octubre")!!
+
+        // Del paradero 1 al 2 a 25 km/h
+        val v = 25 / 3.6
+        val t2 = (p1.distanciaHasta(p2) / v * 1000).toLong()
+        bus.recibirPosicion(Posicion(p1.lat, p1.lon, 0L, 8f))
+        bus.recibirPosicion(Posicion(p2.lat, p2.lon, t2, 8f))
+        assertEquals("Av. Sabandía", bus.siguienteParadero()!!.nombre)
+
+        val eta = bus.calcularETA(mercado)
+        assertFalse(eta.yaPaso)
+        assertEquals(3, eta.paraderosFaltantes)            // Sabandía, Simón Bolívar, Mercado
+        assertEquals(6541.2, eta.distanciaRestanteM, 1.0)  // A* por las calles del grafo
+        assertEquals(16, eta.minutos)                      // 6541 m / 6.94 m/s = 15.7 min
+        assertTrue(eta.nodosExplorados > 0)
+
+        // A* sobre los mismos tramos explora menos nodos que Dijkstra
+        val dijkstra = porTramos(bus.puntosDeControl(mercado)!!) { o, d ->
+            Dijkstra.caminoMinimo(datos.grafo, o, d, Peso.TIEMPO)
+        }!!
+        assertEquals(dijkstra.metros, eta.distanciaRestanteM, 0.5)
+        assertTrue(eta.nodosExplorados < dijkstra.nodosExplorados)
+        println("P2 Mercado 3 de Octubre: %d min, %.0f m, A* %d nodos, Dijkstra %d nodos"
+            .format(eta.minutos, eta.distanciaRestanteM, eta.nodosExplorados, dijkstra.nodosExplorados))
+    }
+
+    /** P4: casos límite de A*: origen igual a destino, y sin camino. */
+    @Test fun p4_astar_origen_igual_a_destino() {
+        val r = AStar.caminoMinimo(cuadricula(), 14, 14)!!
+        assertEquals(listOf(14), r.camino)
+        assertEquals(0.0, r.metros, 0.0)
+        assertEquals(0.0, r.segundos, 0.0)
+        assertEquals(1, r.nodosExplorados)
+    }
+
+    @Test fun p4_astar_sin_camino() {
+        val g = cuadricula()
+        g.agregarNodo(99, 0.5, 0.5)                          // nodo aislado
+        assertNull(AStar.caminoMinimo(g, 0, 99))
+        assertNull(AStar.caminoMinimo(g, 0, 1234))           // no existe
+        // calle de un solo sentido: se puede ir pero no volver
+        g.agregarNodo(100, 0.0, -100.0 / M_POR_GRADO)
+        g.agregarArista(100, 0, 100.0, 10.0)
+        assertNotNull(AStar.caminoMinimo(g, 100, 35))
+        assertNull(AStar.caminoMinimo(g, 35, 100))
+    }
+
+    @Test fun p4_eta_sin_camino_en_el_grafo_usa_linea_recta() {
+        val ruta = rutaDePrueba()
+        val g = Grafo()                                      // paraderos sin calles que los unan
+        ruta.recorrerIda().forEach { g.agregarNodo(it.id, it.lat, it.lon) }
+        val bus = Bus("Bus 08", ruta, grafo = g)
+        for (s in 0..60 step 10) bus.recibirPosicion(pos(s * 10.0, s))
+        val eta = bus.calcularETA(ruta.buscar("C")!!)
+        assertEquals(3, eta.minutos)                         // igual que eta_a_velocidad_constante
+        assertEquals(1400.0, eta.distanciaRestanteM, 1.0)
+        assertEquals(0, eta.nodosExplorados)
+    }
+
+    @Test fun p4_eta_con_el_bus_en_el_paradero_es_cero() {
+        val datos = datosReales()
+        val ruta = datos.recorrido(rutaId = 2, ida = true)!!.aRuta()
+        val bus = Bus("bus12", ruta, grafo = datos.grafo)
+        val mercado = ruta.buscar("Mercado 3 de Octubre")!!
+        bus.recibirPosicion(Posicion(mercado.lat, mercado.lon, 0L, 8f))
+        assertEquals(0, bus.calcularETA(mercado).minutos)
     }
 }

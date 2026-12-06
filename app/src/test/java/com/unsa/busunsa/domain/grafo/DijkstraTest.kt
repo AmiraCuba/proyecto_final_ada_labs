@@ -2,6 +2,7 @@ package com.unsa.busunsa.domain.grafo
 
 import com.unsa.busunsa.data.CargadorGrafo
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
@@ -92,7 +93,7 @@ class DijkstraTest {
     /** Prueba P1: Cono Sur ida con los datos reales de assets/grafo.json. */
     @Test fun p1_cono_sur_ida_con_datos_reales() {
         val archivo = File("src/main/assets/grafo.json")
-        if (!archivo.exists()) return                     // se corre desde la carpeta app/
+        assumeTrue("No se encontró ${archivo.absolutePath}", archivo.exists())   // se corre desde app/
         val datos = CargadorGrafo.desdeTexto(archivo.readText())
         val rec = datos.recorrido(rutaId = 2, ida = true)!!
         val opt = rutaOptimizada(datos.grafo, rec)

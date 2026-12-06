@@ -6,7 +6,7 @@ Incluye las pantallas 01–14 (el panel/perfil del conductor NO está incluido).
 ## Cómo abrirlo
 1. Android Studio (Koala o más reciente) → **File > Open** → selecciona la carpeta `BusUNSA`.
 2. Espera el *Gradle Sync* (descarga Gradle 8.7 y dependencias; requiere internet).
-3. Si pide JDK: usa el JDK 17 que trae Android Studio (Settings > Build > Gradle > Gradle JDK).
+3. **Gradle JDK = 17 o 21** (Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JDK). Las versiones nuevas de Android Studio traen JDK 25, y Gradle 8.7 no corre con él.
 4. Ejecuta en un emulador o celular (minSdk 26 / Android 8.0).
 
 Login de prueba: cualquier correo que termine en `@unsa.edu.pe` (ej. `2023123@unsa.edu.pe`).
@@ -34,9 +34,8 @@ Login de prueba: cualquier correo que termine en `@unsa.edu.pe` (ej. `2023123@un
 - `data/MockData.kt`: datos de ejemplo (rutas, buses, avisos). Reemplazar por API/Firebase.
 
 ## Pendiente / siguientes pasos
-- **Mapa real**: ahora es un mapa dibujado con Canvas (`FakeMap`). Para Google Maps agrega
-  `com.google.maps.android:maps-compose` + `play-services-maps`, una API key en el Manifest
-  y reemplaza `FakeMap` en `MapScreen.kt`.
+- **Buses en el mapa**: el mapa (osmdroid, `MapScreen.kt`) ya dibuja las 4 rutas y sus paraderos;
+  falta pintar la posición en vivo de cada bus (como hace `BusDetailScreen.kt`).
 - Vibración y voz real (Vibrator / TextToSpeech) y notificaciones push.
 - Guardar ajustes con DataStore para que persistan al cerrar la app.
 - Mover los textos a `strings.xml` si quieres soporte de varios idiomas.

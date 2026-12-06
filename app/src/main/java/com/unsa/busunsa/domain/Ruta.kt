@@ -61,6 +61,17 @@ class Ruta(val id: Int, val nombre: String) {
         return total
     }
 
+    /** Paraderos de desde a hasta, ambos incluidos. Null si hasta no está adelante en ese sentido */
+    fun tramo(desde: Paradero, hasta: Paradero, sentido: Sentido): List<Paradero>? {
+        val lista = mutableListOf(desde)
+        var actual = desde
+        while (actual !== hasta) {
+            actual = avanzar(actual, sentido) ?: return null
+            lista.add(actual)
+        }
+        return lista
+    }
+
     /** Cuántos pasos hay de desde a hasta, Null si no se llega en ese sentido */
     fun paraderosEntre(desde: Paradero, hasta: Paradero, sentido: Sentido): Int? {
         var pasos = 0
