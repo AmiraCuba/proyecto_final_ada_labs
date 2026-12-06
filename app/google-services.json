@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "452433769670",
+    "project_id": "busunsa",
+    "storage_bucket": "busunsa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:452433769670:android:a4fa905a5080de4721d3c7",
+        "android_client_info": {
+          "package_name": "com.unsa.busunsa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdrH6veDAcDyA2dDSRAn_5B6hKLVQvr34"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

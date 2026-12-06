@@ -8,3 +8,6 @@
 .externalNativeBuild
 .cxx
 build/
+# Credenciales del simulador (NO subir)
+simulador/*.json
+serviceAccount*.json

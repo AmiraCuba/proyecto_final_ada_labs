@@ -10,7 +10,8 @@ import kotlinx.coroutines.flow.callbackFlow
 
 /** Lee `/buses` de Firebase Realtime Database según docs/CONTRATO_JSON.md. */
 class FirebaseBusRepository(
-    private val db: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val db: FirebaseDatabase =
+        FirebaseDatabase.getInstance("https://busunsa-default-rtdb.firebaseio.com/")
 ) : BusRepository {
 
     override fun observarBuses(): Flow<List<BusPosicion>> = callbackFlow {

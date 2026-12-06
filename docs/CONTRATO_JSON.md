@@ -12,6 +12,8 @@ Este documento fija **la forma exacta de los datos** que comparten:
 
 ## 1. Estructura en Firebase Realtime Database
 
+URL de la base: `https://busunsa-default-rtdb.firebaseio.com/` (proyecto Firebase `busunsa`).
+
 ```json
 {
   "buses": {
