@@ -20,7 +20,8 @@ data class EtaResultado(
     val minutos: Int?,           // null = sin datos o el bus ya paso
     val paraderosFaltantes: Int,
     val distanciaRestanteM: Double,
-    val yaPaso: Boolean = false
+    val yaPaso: Boolean = false,
+    val nodosExplorados: Int = 0 // de A*; 0 si se calculó en línea recta (sin grafo o sin camino)
 )
 
 /** Distancia entre dos coordenadas con formula de Haversine*/
@@ -42,7 +43,7 @@ object FiltroUbicacion {
     fun esValida(p: Posicion): Boolean = p.precisionM <= PRECISION_MAXIMA_M
 }
 
-/** aforo a partir de los ingresos */
+/** aforo a partir de los ingresos (umbrales de docs/CONTRATO_JSON.md, RF04) */
 object Aforo {
     fun porcentaje(ingresos: Int, capacidad: Int): Int {
         if (capacidad <= 0) return 0
@@ -50,7 +51,7 @@ object Aforo {
     }
 
     fun nivel(porcentaje: Int): Occupancy = when {
-        porcentaje < 50 -> Occupancy.SEATS
+        porcentaje < 60 -> Occupancy.SEATS
         porcentaje < 90 -> Occupancy.ALMOST
         else -> Occupancy.FULL
     }

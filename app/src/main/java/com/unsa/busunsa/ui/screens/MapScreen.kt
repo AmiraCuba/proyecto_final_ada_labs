@@ -1,6 +1,9 @@
 package com.unsa.busunsa.ui.screens
 
-import androidx.compose.foundation.Canvas
+import android.content.Context
+import android.graphics.DashPathEffect
+import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,16 +20,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.unsa.busunsa.data.BusUi
+import com.unsa.busunsa.data.CargadorGeoJson
 import com.unsa.busunsa.data.MockData
+import com.unsa.busunsa.data.RecorridoGeo
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.TilesOverlay
+import java.io.File
 import com.unsa.busunsa.ui.AppViewModel
 import com.unsa.busunsa.ui.components.*
 import com.unsa.busunsa.ui.theme.*
@@ -35,7 +51,7 @@ import com.unsa.busunsa.ui.theme.*
 fun MapScreen(vm: AppViewModel, onBusClick: (routeId: Int) -> Unit) {
     var listMode by rememberSaveable { mutableStateOf(false) }
     if (listMode) ListView(vm, onBusClick) { listMode = false }
-    else MapView(vm, onBusClick) { listMode = true }
+    else VistaMapa(vm, onBusClick) { listMode = true }
 }
 
 @Composable
@@ -66,37 +82,101 @@ private fun ToggleItem(text: String, icon: androidx.compose.ui.graphics.vector.I
     }
 }
 
-/** Mapa simulado dibujado con Canvas. Para el mapa real ver README (maps-compose). */
+/**
+ * Mapa de OpenStreetMap (osmdroid) con las 4 rutas del GeoJSON y sus paraderos.
+ * Línea continua = hacia la UNSA (mañana); punteada = desde la UNSA (regreso).
+ */
 @Composable
-private fun FakeMap(highContrast: Boolean, modifier: Modifier) {
-    val bg = if (highContrast) Color.White else Color(0xFFE9ECE4)
-    val street = if (highContrast) Color.Black else Color.White
-    Canvas(modifier.background(bg)) {
-        val w = size.width
-        val h = size.height
-        val sw = if (highContrast) 6f else 14f
-        for (i in 1..5) drawLine(street, Offset(0f, h * i / 6f), Offset(w, h * i / 6f + (i % 2) * 40f), strokeWidth = sw)
-        for (i in 1..3) drawLine(street, Offset(w * i / 4f, 0f), Offset(w * i / 4f + 30f, h), strokeWidth = sw)
-        val river = Path().apply {
-            moveTo(0f, h * 0.62f); cubicTo(w * 0.3f, h * 0.5f, w * 0.6f, h * 0.8f, w, h * 0.6f)
+private fun rememberMapaOsm(): MapView {
+    val context = LocalContext.current
+    val mapa = remember {
+        // osmdroid exige un user agent propio y una carpeta de caché para los mosaicos
+        Configuration.getInstance().apply {
+            load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
+            userAgentValue = context.packageName
+            osmdroidBasePath = File(context.cacheDir, "osmdroid")
+            osmdroidTileCache = File(osmdroidBasePath, "tiles")
         }
-        drawPath(river, Color(0xFFA9D6E5), style = Stroke(width = 18f))
-        val route = Path().apply {
-            moveTo(w * 0.1f, h * 0.1f); cubicTo(w * 0.5f, h * 0.05f, w * 0.6f, h * 0.4f, w * 0.75f, h * 0.7f)
+        MapView(context).apply {
+            setTileSource(TileSourceFactory.MAPNIK)
+            setMultiTouchControls(true)
+            zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+            controller.setZoom(13.0)
+            controller.setCenter(GeoPoint(-16.405, -71.53))     // Arequipa
+
+            val recorridos = runCatching { CargadorGeoJson.desdeAssets(context) }.getOrDefault(emptyList())
+            recorridos.forEach { dibujarRecorrido(this, it) }
+            val puntos = recorridos.flatMap { r -> r.linea.map { GeoPoint(it.first, it.second) } }
+            if (puntos.size >= 2) {
+                addOnFirstLayoutListener { _, _, _, _, _ ->
+                    zoomToBoundingBox(BoundingBox.fromGeoPoints(puntos), false, 48)
+                }
+            }
         }
-        drawPath(route, Maroon, style = Stroke(width = 12f, cap = StrokeCap.Round))
-        listOf(Offset(w * 0.35f, h * 0.14f), Offset(w * 0.62f, h * 0.3f)).forEach {
-            drawCircle(Color.White, 18f, it); drawCircle(Maroon, 11f, it)
+    }
+    // El MapView necesita enterarse de las pausas de la Activity
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, mapa) {
+        val observador = LifecycleEventObserver { _, evento ->
+            when (evento) {
+                Lifecycle.Event.ON_RESUME -> mapa.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapa.onPause()
+                else -> {}
+            }
         }
-        val u = Offset(w * 0.4f, h * 0.5f)
-        drawCircle(BlueUnsa.copy(alpha = 0.25f), 36f, u); drawCircle(Color.White, 16f, u); drawCircle(BlueUnsa, 11f, u)
+        lifecycle.addObserver(observador)
+        onDispose {
+            lifecycle.removeObserver(observador)
+            mapa.onDetach()
+        }
+    }
+    return mapa
+}
+
+private fun dibujarRecorrido(mapa: MapView, r: RecorridoGeo) {
+    val color = runCatching { android.graphics.Color.parseColor(r.color) }.getOrDefault(android.graphics.Color.RED)
+    val sentido = if (r.esIda) "hacia la UNSA" else "desde la UNSA"
+    mapa.overlays.add(Polyline(mapa).apply {
+        setPoints(r.linea.map { GeoPoint(it.first, it.second) })
+        title = "Ruta ${r.rutaId} · ${r.nombre} · $sentido"
+        outlinePaint.color = color
+        outlinePaint.strokeWidth = 10f
+        outlinePaint.strokeCap = Paint.Cap.ROUND
+        if (!r.esIda) outlinePaint.pathEffect = DashPathEffect(floatArrayOf(30f, 20f), 0f)
+    })
+    r.paraderos.forEach { p ->
+        mapa.overlays.add(Marker(mapa).apply {
+            position = GeoPoint(p.lat, p.lon)
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            setIcon(GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(android.graphics.Color.WHITE)
+                setStroke(6, color)
+                setSize(30, 30)
+            })
+            title = "${p.orden}. ${p.nombre}"
+            snippet = "Ruta ${r.rutaId} · ${r.nombre} · $sentido"
+        })
     }
 }
 
 @Composable
-private fun MapView(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () -> Unit) {
+private fun VistaMapa(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () -> Unit) {
+    val mapa = rememberMapaOsm()
     Box(Modifier.fillMaxSize()) {
-        FakeMap(vm.highContrast, Modifier.fillMaxSize())
+        AndroidView(
+            factory = { mapa },
+            modifier = Modifier.fillMaxSize(),
+            update = {
+                // Modo oscuro: se invierten los colores de los mosaicos
+                it.overlayManager.tilesOverlay.setColorFilter(if (vm.darkMode) TilesOverlay.INVERT_COLORS else null)
+                // Alto contraste: líneas más gruesas
+                it.overlays.filterIsInstance<Polyline>().forEach { l ->
+                    l.outlinePaint.strokeWidth = if (vm.highContrast) 16f else 10f
+                }
+                it.invalidate()
+            }
+        )
 
         Row(
             Modifier.align(Alignment.TopStart).padding(12.dp),
@@ -114,8 +194,8 @@ private fun MapView(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () -> U
         }
 
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            MapRoundButton(Icons.Filled.Add, "Acercar")
-            MapRoundButton(Icons.Filled.Remove, "Alejar")
+            MapRoundButton(Icons.Filled.Add, "Acercar") { mapa.controller.zoomIn() }
+            MapRoundButton(Icons.Filled.Remove, "Alejar") { mapa.controller.zoomOut() }
         }
 
         Column(Modifier.align(Alignment.BottomCenter)) {
@@ -135,9 +215,9 @@ private fun MapView(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () -> U
 }
 
 @Composable
-private fun MapRoundButton(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String) {
+private fun MapRoundButton(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, onClick: () -> Unit) {
     Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
-        IconButton(onClick = { /* TODO zoom */ }) { Icon(icon, desc) }
+        IconButton(onClick = onClick) { Icon(icon, desc) }
     }
 }
 
@@ -205,7 +285,7 @@ private fun BottomSheetPanel(vm: AppViewModel, onBusClick: (Int) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Actualizaciones activas", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        Text("Ubicación cada 15 segundos", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Ubicación cada 5 segundos", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = vm.liveUpdates, onCheckedChange = { vm.liveUpdates = it })
                 }

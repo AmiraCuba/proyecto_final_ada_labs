@@ -1,6 +1,8 @@
 package com.unsa.busunsa.domain.grafo
 
 import com.unsa.busunsa.domain.Geo
+import com.unsa.busunsa.domain.Paradero
+import com.unsa.busunsa.domain.Ruta
 
 /** Tramo de calle dirigido: de un nodo hacia [destino]. */
 data class Arista(val destino: Int, val metros: Double, val segundos: Double)
@@ -64,6 +66,13 @@ class Grafo {
     fun nodoMasCercano(lat: Double, lon: Double): Int? =
         nodos.values.minByOrNull { Geo.distanciaM(lat, lon, it.lat, it.lon) }?.id
 
+    /**
+     * Velocidad del tramo más rápido, en m/s. A* la usa como vMax para que su
+     * heurística nunca sobreestime. Se ignoran tramos con 0 s (no tienen velocidad).
+     */
+    fun velocidadMaximaMps(): Double =
+        adyacencia.values.flatten().filter { it.segundos > 0 }.maxOfOrNull { it.metros / it.segundos } ?: 1.0
+
     /** Copia independiente, para cerrar calles sin tocar el grafo original. */
     fun copia(): Grafo {
         val g = Grafo()
@@ -86,6 +95,44 @@ data class RecorridoGrafo(
     val actualM: List<Double>     // metros del recorrido actual entre paraderos consecutivos
 ) {
     val esIda: Boolean get() = sentido == "hacia_unsa"
+
+    /** Lista enlazada de este recorrido. Cada sentido es su propia lista: se recorre siempre con IDA. */
+    fun aRuta(): Ruta = Ruta(rutaId, nombre).also { r ->
+        paraderos.forEachIndexed { i, p -> r.agregar(Paradero(i + 1, p.nombre, p.lat, p.lon, p.nodo)) }
+    }
+}
+
+/**
+ * Une los caminos de cada par consecutivo de [puntos] (el bus debe pasar por todos, en orden).
+ * Devuelve null si algún tramo no tiene camino.
+ */
+fun porTramos(puntos: List<Int>, buscar: (origen: Int, destino: Int) -> ResultadoRuta?): ResultadoRuta? {
+    if (puntos.isEmpty()) return null
+    val camino = arrayListOf(puntos.first())
+    var metros = 0.0
+    var segundos = 0.0
+    var explorados = 0
+    for ((a, b) in puntos.zipWithNext()) {
+        val r = buscar(a, b) ?: return null
+        camino.addAll(r.camino.drop(1))
+        metros += r.metros
+        segundos += r.segundos
+        explorados += r.nodosExplorados
+    }
+    return ResultadoRuta(camino, metros, segundos, explorados)
+}
+
+/** Reconstruye el camino siguiendo [previo] hacia atrás desde [destino]. */
+internal fun reconstruirCamino(previo: Map<Int, Int>, origen: Int, destino: Int): List<Int> {
+    val camino = ArrayList<Int>()
+    var actual: Int? = destino
+    while (actual != null) {
+        camino.add(actual)
+        if (actual == origen) break
+        actual = previo[actual]
+    }
+    camino.reverse()
+    return camino
 }
 
 /** Todo lo que trae grafo.json. */

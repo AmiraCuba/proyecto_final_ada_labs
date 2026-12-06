@@ -54,7 +54,7 @@ object Dijkstra {
         }
 
         if (destino !in visitado) return null
-        return ResultadoRuta(reconstruir(previo, origen, destino), metros.getValue(destino),
+        return ResultadoRuta(reconstruirCamino(previo, origen, destino), metros.getValue(destino),
             segundos.getValue(destino), explorados)
     }
 
@@ -81,18 +81,6 @@ object Dijkstra {
             }
         }
         return costo
-    }
-
-    private fun reconstruir(previo: Map<Int, Int>, origen: Int, destino: Int): List<Int> {
-        val camino = ArrayList<Int>()
-        var actual: Int? = destino
-        while (actual != null) {
-            camino.add(actual)
-            if (actual == origen) break
-            actual = previo[actual]
-        }
-        camino.reverse()
-        return camino
     }
 }
 

@@ -1,7 +1,7 @@
 package com.unsa.busunsa.domain
 
-/** Nodo de la lista doblemente enlazada */
-class Paradero(val id: Int, val nombre: String, val lat: Double, val lon: Double) {
+/** Nodo de la lista doblemente enlazada. [nodo] es el nodo del grafo donde está anclado (si se conoce). */
+class Paradero(val id: Int, val nombre: String, val lat: Double, val lon: Double, val nodo: Int? = null) {
     var siguiente: Paradero? = null
     var anterior: Paradero? = null
 

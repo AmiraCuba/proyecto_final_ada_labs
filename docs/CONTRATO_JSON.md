@@ -45,7 +45,7 @@ Ruta en la base de datos: `/buses/{busId}`. El simulador **sobrescribe** el nodo
 | `lat` | double | grados decimales (WGS84) | Sí | Latitud. En Arequipa ≈ −16.3 a −16.5. |
 | `lng` | double | grados decimales (WGS84) | Sí | Longitud. En Arequipa ≈ −71.5 a −71.6. |
 | `accuracy` | double | **metros** | Sí | Precisión de la lectura GPS. La app **descarta** lecturas con `accuracy > 50` (RF07). |
-| `velocidad` | double | **km/h** | Sí | Velocidad instantánea. La app calcula el promedio de las últimas 5 lecturas para el ETA. |
+| `velocidad` | double | **km/h** | Sí | Velocidad instantánea. La app la usa para el estado "En paradero" (< 1 km/h); para el ETA calcula la velocidad promedio con las posiciones de los últimos 3 minutos. |
 | `sentido` | string | `"hacia_unsa"` o `"desde_unsa"` | Sí | `hacia_unsa` = salida de la mañana (06:00), de la zona de origen a la UNSA. `desde_unsa` = regreso (13:00, 18:00, 21:00), de la UNSA a la zona de origen. **Cada sentido tiene su propia lista de paraderos** (ver sección 3). |
 | `ingresos` | int | conteo ≥ 0 | Sí | Personas que registraron su entrada en este recorrido. **Solo el número**, sin identidad (RNF05). |
 | `capacidad` | int | asientos > 0 | Sí | Capacidad del bus. |
@@ -59,7 +59,7 @@ Ruta en la base de datos: `/buses/{busId}`. El simulador **sobrescribe** el nodo
   - `0.60 ≤ pct < 0.90` → `Casi lleno`
   - `pct ≥ 0.90` → `Lleno`
 - **Lectura obsoleta:** si `ahora − timestamp > 60 000 ms`, la app muestra "Sin señal del bus".
-- **Sentido y paradero del estudiante:** en `hacia_unsa` el paradero favorito está *antes* de la UNSA, y en `desde_unsa` está *después*. El ETA usa la lista del archivo que corresponde a `rutaId` + `sentido` y suma los tramos desde el bus hasta ese paradero siguiendo `siguiente`. Si el bus ya pasó el paradero en su sentido actual, la app muestra "Ya pasó".
+- **Sentido y paradero del estudiante:** en `hacia_unsa` el paradero favorito está *antes* de la UNSA, y en `desde_unsa` está *después*. El ETA usa la lista del archivo que corresponde a `rutaId` + `sentido` y calcula la distancia con **A\*** sobre el grafo de calles (`assets/grafo.json`): desde el nodo más cercano al bus, pasando por cada paradero pendiente siguiendo `siguiente`, hasta el paradero del estudiante. Si A\* no encuentra camino, suma los tramos en línea recta. El tiempo es esa distancia entre la velocidad promedio; si el bus está detenido o aún no hay lecturas, se usa el tiempo de A\*. Si el bus ya pasó el paradero en su sentido actual, la app muestra "Ya pasó".
 - **Frecuencia de envío del simulador:** cada **5 s** (deja margen para cumplir RNF01).
 
 ## 3. Rutas y paraderos (archivos GeoJSON)
@@ -69,9 +69,9 @@ Las rutas **no** van en Firebase: son fijas y viven en archivos del repositorio.
 | Archivo | Recorrido | Salidas |
 |---|---|---|
 | `cono_norte_hacia_unsa.geojson` | Hospital Docente UNSA → … → Área de Ingenierías (14 paraderos) | 06:00 |
-| `cono_norte_desde_unsa.geojson` | 3 puntos del campus → … → Puente peatonal de Ciudad de Dios (15 paraderos) | 13:00, 18:00, 21:00 |
+| `cono_norte_desde_unsa.geojson` | 3 puntos del campus → … → Puente peatonal de Ciudad de Dios (13 paraderos) | 13:00, 18:00, 21:00 |
 | `cono_sur_hacia_unsa.geojson` | Cruce del Penal de Socabaya → … → Área de Ingenierías (13 paraderos) | 06:00 |
-| `cono_sur_desde_unsa.geojson` | 3 puntos del campus → … → Cruce del Penal de Socabaya (20 paraderos) | 18:00, 21:00 (**sin salida de 13:00**) |
+| `cono_sur_desde_unsa.geojson` | 3 puntos del campus → … → Cruce del Penal de Socabaya (18 paraderos) | 18:00, 21:00 (**sin salida de 13:00**) |
 
 Ubicación: `rutas/` en la raíz del repo (para el simulador en Python) y una copia en `app/src/main/assets/rutas/` (para la app).
 
