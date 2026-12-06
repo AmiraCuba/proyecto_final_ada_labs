@@ -42,6 +42,11 @@ fun AlertsScreen(vm: AppViewModel, onAlertClick: (Int) -> Unit) {
                 }
             })
             Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Universidad", fontWeight = FontWeight.SemiBold) })
+            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Cierres", fontWeight = FontWeight.SemiBold) })
+        }
+        if (tab == 2) {
+            CierreContenido()
+            return@Column
         }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),

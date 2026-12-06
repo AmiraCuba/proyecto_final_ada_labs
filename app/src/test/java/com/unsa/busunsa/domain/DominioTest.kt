@@ -8,6 +8,7 @@ import com.unsa.busunsa.domain.grafo.Dijkstra
 import com.unsa.busunsa.domain.grafo.Grafo
 import com.unsa.busunsa.domain.grafo.Peso
 import com.unsa.busunsa.domain.grafo.porTramos
+import com.unsa.busunsa.domain.grafo.*
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -234,5 +235,76 @@ class DominioTest {
         val mercado = ruta.buscar("Mercado 3 de Octubre")!!
         bus.recibirPosicion(Posicion(mercado.lat, mercado.lon, 0L, 8f))
         assertEquals(0, bus.calcularETA(mercado).minutos)
+    }
+    private fun redPuenteGrau(): Grafo {
+        val g = Grafo()
+        for (i in 0..4) g.agregarNodo(i, 0.0, 0.0)
+        fun calle(a: Int, b: Int, m: Double) {
+            g.agregarArista(a, b, m, m / 10.0)
+            g.agregarArista(b, a, m, m / 10.0)
+        }
+        calle(0, 1, 300.0)
+        calle(1, 2, 400.0)
+        calle(2, 3, 500.0)
+        calle(0, 4, 800.0)   // desvio
+        calle(4, 2, 900.0)
+        return g
+    }
+
+    @Test fun floyd_warshall_coincide_con_dijkstra() {
+        val g = redPuenteGrau()
+        val ids = listOf(0, 1, 2, 3, 4)
+        val fw = FloydWarshall.resolver(matrizEntre(g, ids))
+        for (i in ids) {
+            val d = Dijkstra.desdeOrigen(g, i, Peso.TIEMPO)
+            for (j in ids) assertEquals(d.getValue(j), fw.dist[i][j], 1e-9)
+        }
+        assertEquals(70.0, fw.dist[0][2], 1e-9)
+        assertEquals(listOf(0, 3), fw.camino(0, 3))
+        assertEquals(listOf(2), fw.camino(2, 2))
+    }
+
+    @Test fun P3_cierre_del_puente_grau() {
+        val g = redPuenteGrau()
+        val r = simularCierre(g, listOf(0, 1, 2, 3, 4), 0, 1)   // se cierra Juan de la Torre <-> Puente Grau
+        assertEquals(70.0, r.antes.dist[0][2], 1e-9)             // antes: por el puente
+        assertEquals(170.0, r.despues.dist[0][2], 1e-9)          // despues: por el desvio
+        assertEquals(listOf(0, 2), r.despues.camino(0, 2))
+        assertEquals(210.0, r.despues.dist[0][1], 1e-9)          // 0 -> 4 -> 2 -> 1
+        assertTrue(r.cambios.any { it.desde == 0 && it.hasta == 2 && it.despuesSeg > it.antesSeg })
+        // el grafo original no se modifica
+        assertTrue(g.vecinos(0).any { it.destino == 1 })
+    }
+
+    @Test fun P5_caso_extremo_sin_ruta_alternativa() {
+        val g = Grafo()
+        for (i in 0..2) g.agregarNodo(i, 0.0, 0.0)
+        for ((a, b) in listOf(0 to 1, 1 to 2)) {
+            g.agregarArista(a, b, 100.0, 10.0)
+            g.agregarArista(b, a, 100.0, 10.0)
+        }
+        val r = simularCierre(g, listOf(0, 1, 2), 1, 2)
+        assertEquals(INF, r.despues.dist[0][2], 0.0)
+        assertTrue(r.despues.camino(0, 2).isEmpty())
+        assertTrue(r.cambios.first { it.desde == 0 && it.hasta == 2 }.sinRuta)
+
+        // cerrar una calle que no existe no cambia nada
+        assertTrue(simularCierre(g, listOf(0, 1, 2), 0, 2).cambios.isEmpty())
+
+        // un solo nodo
+        val solo = FloydWarshall.resolver(arrayOf(doubleArrayOf(INF)))
+        assertEquals(0.0, solo.dist[0][0], 0.0)
+        assertEquals(listOf(0), solo.camino(0, 0))
+    }
+    @Test fun floyd_warshall_reconstruye_camino() {
+        val m = arrayOf(
+            doubleArrayOf(0.0, 1.0, INF),
+            doubleArrayOf(INF, 0.0, 1.0),
+            doubleArrayOf(INF, INF, 0.0)
+        )
+        val fw = FloydWarshall.resolver(m)
+        assertEquals(2.0, fw.dist[0][2], 1e-9)
+        assertEquals(listOf(0, 1, 2), fw.camino(0, 2))
+        assertTrue(fw.camino(2, 0).isEmpty())
     }
 }
