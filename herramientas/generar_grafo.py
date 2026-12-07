@@ -144,11 +144,28 @@ def grafo_osm(rutas):
         if k not in mejor or d["length"] < mejor[k][0]:
             mejor[k] = (d["length"], d["travel_time"])
     aristas = [{"a": a, "b": b, "m": round(m, 1), "s": round(s, 1)} for (a, b), (m, s) in mejor.items()]
+    import networkx as nx
     for r in rutas:
-        cercanos = ox.distance.nearest_nodes(G, [p["lon"] for p in r["paraderos"]],
-                                             [p["lat"] for p in r["paraderos"]])
-        for p, n in zip(r["paraderos"], cercanos):
-            p["nodo"] = renum[n]
+        # El recorrido actual también se mide SOBRE LAS CALLES: cada vértice del trazo
+        # se ancla a su nodo más cercano y se une con el siguiente por el camino más
+        # corto. Así "actual" y "óptimo" se miden en la misma red y la comparación es
+        # justa (el óptimo nunca puede ser mayor que el actual).
+        linea = r["linea"]
+        vn = ox.distance.nearest_nodes(G, [c[0] for c in linea], [c[1] for c in linea])
+        idx = anclar(linea, r["paraderos"])
+        for p, k in zip(r["paraderos"], idx):
+            p["nodo"] = renum[vn[k]]          # el paradero usa el mismo nodo que el trazo
+        tramo = []
+        for j in range(len(linea) - 1):
+            a, b = vn[j], vn[j + 1]
+            if a == b:
+                tramo.append(0.0)
+                continue
+            try:
+                tramo.append(nx.shortest_path_length(G, a, b, weight="length"))
+            except nx.NetworkXNoPath:
+                tramo.append(haversine(*linea[j], *linea[j + 1]))
+        r["actualM"] = [round(sum(tramo[idx[i]:idx[i + 1]]), 1) for i in range(len(idx) - 1)]
     return nodos, aristas
 
 
@@ -167,7 +184,7 @@ def main():
         salida["rutas"].append({
             "rutaId": r["rutaId"], "nombre": r["nombre"], "sentido": r["sentido"],
             "salidas": r["salidas"], "paraderos": r["paraderos"],
-            "actualM": metros_actuales(r["linea"], idx),
+            "actualM": r.get("actualM") or metros_actuales(r["linea"], idx),
         })
     Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
     json.dump(salida, open(args.salida, "w", encoding="utf-8"), ensure_ascii=False)
