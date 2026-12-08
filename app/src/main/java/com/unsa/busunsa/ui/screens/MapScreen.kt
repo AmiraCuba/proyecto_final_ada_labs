@@ -31,6 +31,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.unsa.busunsa.data.BusUi
 import com.unsa.busunsa.data.CargadorGeoJson
+import com.unsa.busunsa.data.CargadorGrafo
+import com.unsa.busunsa.domain.grafo.rutaOptimizada
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.unsa.busunsa.data.MockData
 import com.unsa.busunsa.data.RecorridoGeo
 import org.osmdroid.config.Configuration
@@ -160,9 +164,66 @@ private fun dibujarRecorrido(mapa: MapView, r: RecorridoGeo) {
     }
 }
 
+/** Una ruta optimizada lista para dibujar: puntos del camino de Dijkstra y su resumen. */
+private class LineaOptima(val rutaId: Int, val esIda: Boolean, val puntos: List<GeoPoint>, val titulo: String, val resumen: String)
+
+private const val ID_OPTIMA = "ruta_optimizada"
+private val VERDE_OPTIMA = android.graphics.Color.parseColor("#16A34A")
+
+/**
+ * Corre Dijkstra entre paraderos consecutivos de los 4 recorridos (igual que en
+ * RouteDetailScreen) y convierte los nodos del camino en coordenadas.
+ * Se llama fuera del hilo principal porque el grafo tiene miles de nodos.
+ */
+private fun calcularLineasOptimas(context: Context): List<LineaOptima> {
+    val datos = CargadorGrafo.desdeAssets(context)
+    return datos.recorridos.map { r ->
+        val opt = rutaOptimizada(datos.grafo, r)
+        val puntos = opt.camino.mapNotNull { datos.grafo.nodo(it) }.map { GeoPoint(it.lat, it.lon) }
+        val sentido = if (r.esIda) "hacia la UNSA" else "desde la UNSA"
+        LineaOptima(
+            r.rutaId, r.esIda, puntos,
+            "Optimizada (Dijkstra) · Ruta ${r.rutaId} · ${r.nombre} · $sentido",
+            "Actual %.2f km → optimizada %.2f km · ahorro %.2f km (%.1f %%)".format(
+                opt.actualM / 1000, opt.optimoM / 1000, opt.ahorroM / 1000, opt.ahorroPorcentaje)
+        )
+    }
+}
+
+private fun crearPolyline(mapa: MapView, l: LineaOptima) = Polyline(mapa).apply {
+    id = ID_OPTIMA
+    setPoints(l.puntos)
+    title = l.titulo
+    snippet = l.resumen
+    outlinePaint.color = VERDE_OPTIMA
+    outlinePaint.strokeWidth = 7f
+    outlinePaint.strokeCap = Paint.Cap.ROUND
+    if (!l.esIda) outlinePaint.pathEffect = DashPathEffect(floatArrayOf(20f, 14f), 0f)
+}
+
 @Composable
 private fun VistaMapa(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () -> Unit) {
     val mapa = rememberMapaOsm()
+    val context = LocalContext.current
+    var verOptima by rememberSaveable { mutableStateOf(false) }
+    var lineasOptimas by remember { mutableStateOf<List<Polyline>?>(null) }
+    var calculando by remember { mutableStateOf(false) }
+    var errorOptima by remember { mutableStateOf(false) }
+    LaunchedEffect(verOptima) {
+        if (verOptima && lineasOptimas == null && !calculando) {
+            calculando = true
+            val lineas = withContext(Dispatchers.Default) { runCatching { calcularLineasOptimas(context) }.getOrNull() }
+            errorOptima = lineas == null
+            lineasOptimas = lineas?.filter { it.puntos.size >= 2 }?.map { crearPolyline(mapa, it) }
+            calculando = false
+        }
+        // Se dibujan encima de los recorridos actuales (al final de la lista de overlays)
+        lineasOptimas?.forEach { l ->
+            mapa.overlays.remove(l)
+            if (verOptima) mapa.overlays.add(l)
+        }
+        mapa.invalidate()
+    }
     Box(Modifier.fillMaxSize()) {
         AndroidView(
             factory = { mapa },
@@ -172,7 +233,8 @@ private fun VistaMapa(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () ->
                 it.overlayManager.tilesOverlay.setColorFilter(if (vm.darkMode) TilesOverlay.INVERT_COLORS else null)
                 // Alto contraste: líneas más gruesas
                 it.overlays.filterIsInstance<Polyline>().forEach { l ->
-                    l.outlinePaint.strokeWidth = if (vm.highContrast) 16f else 10f
+                    if (l.id == ID_OPTIMA) l.outlinePaint.strokeWidth = if (vm.highContrast) 11f else 7f
+                    else l.outlinePaint.strokeWidth = if (vm.highContrast) 16f else 10f
                 }
                 it.invalidate()
             }
@@ -190,6 +252,8 @@ private fun VistaMapa(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () ->
                 }
                 Spacer(Modifier.height(8.dp))
                 MapListToggle(false, {}, onList)
+                Spacer(Modifier.height(8.dp))
+                BotonRutaOptima(verOptima, calculando, errorOptima) { verOptima = !verOptima }
             }
         }
 
@@ -210,6 +274,44 @@ private fun VistaMapa(vm: AppViewModel, onBusClick: (Int) -> Unit, onList: () ->
                 }
             }
             BottomSheetPanel(vm, onBusClick)
+        }
+    }
+}
+
+/** Activa o apaga la ruta optimizada de Dijkstra sobre el mapa. */
+@Composable
+private fun BotonRutaOptima(activo: Boolean, calculando: Boolean, error: Boolean, onClick: () -> Unit) {
+    val verde = Color(VERDE_OPTIMA)
+    val shape = RoundedCornerShape(12.dp)
+    Surface(
+        Modifier.clip(shape).clickable(enabled = !calculando, onClick = onClick),
+        shape = shape, shadowElevation = 3.dp,
+        color = if (activo) verde else MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, verde)
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (calculando) {
+                    CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = if (activo) Color.White else verde)
+                } else {
+                    Icon(Icons.Filled.Route, null, Modifier.size(16.dp), tint = if (activo) Color.White else verde)
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    when {
+                        calculando -> "Calculando Dijkstra…"
+                        activo -> "Ocultar ruta optimizada"
+                        else -> "Ver ruta optimizada"
+                    },
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (activo) Color.White else verde
+                )
+            }
+            if (activo && !calculando) {
+                Text(
+                    if (error) "No se pudo cargar grafo.json" else "Verde = Dijkstra · toca una línea para ver el ahorro",
+                    fontSize = 11.sp, color = Color.White
+                )
+            }
         }
     }
 }

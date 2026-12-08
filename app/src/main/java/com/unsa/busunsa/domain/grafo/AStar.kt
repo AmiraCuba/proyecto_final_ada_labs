@@ -3,22 +3,6 @@ package com.unsa.busunsa.domain.grafo
 import com.unsa.busunsa.domain.Geo
 import java.util.PriorityQueue
 
-/**
- * Algoritmo A* (búsqueda informada): Dijkstra guiado por una heurística.
- *
- * Saca de la cola el nodo con menor f(n) = g(n) + h(n), donde g(n) son los segundos
- * acumulados desde el origen y h(n) una estimación de los que faltan:
- *
- *     h(n) = distancia en línea recta de n al destino / vMax
- *
- * Ninguna calle es más corta que la línea recta ni se recorre más rápido que vMax,
- * así que h nunca sobreestima (admisible) y cumple la desigualdad triangular
- * (consistente). Por eso, igual que en Dijkstra, el costo de un nodo es definitivo
- * al sacarlo de la cola y el camino encontrado es óptimo; la diferencia es que
- * la heurística empuja la búsqueda hacia el destino y explora menos nodos.
- *
- * Complejidad: O((V + E) log V) en el peor caso (con h = 0 es Dijkstra), O(V) en espacio.
- */
 object AStar {
 
     private data class Entrada(val nodo: Int, val f: Double)

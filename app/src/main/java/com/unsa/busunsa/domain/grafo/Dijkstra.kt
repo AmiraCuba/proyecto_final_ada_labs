@@ -2,24 +2,10 @@ package com.unsa.busunsa.domain.grafo
 
 import java.util.PriorityQueue
 
-/**
- * Algoritmo de Dijkstra (paradigma voraz).
- *
- * En cada paso saca de la cola de prioridad el nodo no visitado con menor costo
- * acumulado; ese costo ya es definitivo porque los pesos nunca son negativos.
- * Luego "relaja" sus vecinos: si llegar a un vecino pasando por él es más barato,
- * actualiza su costo.
- *
- * Complejidad: O((V + E) log V) en tiempo con montículo binario, O(V) en espacio.
- */
 object Dijkstra {
 
     private data class Entrada(val nodo: Int, val costo: Double)
 
-    /**
-     * Camino de menor costo de [origen] a [destino].
-     * Devuelve null si alguno no existe en el grafo o no hay camino.
-     */
     fun caminoMinimo(g: Grafo, origen: Int, destino: Int, peso: Peso = Peso.DISTANCIA): ResultadoRuta? {
         if (!g.contiene(origen) || !g.contiene(destino)) return null
 
@@ -58,10 +44,6 @@ object Dijkstra {
             segundos.getValue(destino), explorados)
     }
 
-    /**
-     * Distancias desde [origen] a todos los nodos alcanzables (sin parar en un destino).
-     * La usa Floyd-Warshall para armar la matriz entre paraderos.
-     */
     fun desdeOrigen(g: Grafo, origen: Int, peso: Peso = Peso.DISTANCIA): Map<Int, Double> {
         val costo = HashMap<Int, Double>()
         val visitado = HashSet<Int>()
@@ -84,7 +66,6 @@ object Dijkstra {
     }
 }
 
-/** Un tramo entre dos paraderos consecutivos. */
 data class TramoOptimizado(
     val desde: String,
     val hasta: String,
@@ -94,7 +75,6 @@ data class TramoOptimizado(
     val ahorroM: Double get() = optimo?.let { actualM - it.metros } ?: 0.0
 }
 
-/** Recorrido completo: actual frente al optimizado por Dijkstra. */
 data class RutaOptimizada(val recorrido: RecorridoGrafo, val tramos: List<TramoOptimizado>) {
     val actualM: Double get() = tramos.sumOf { it.actualM }
     val optimoM: Double get() = tramos.sumOf { it.optimo?.metros ?: it.actualM }
@@ -116,10 +96,8 @@ data class RutaOptimizada(val recorrido: RecorridoGrafo, val tramos: List<TramoO
 }
 
 /**
- * Ruta optimizada de un recorrido. El bus está obligado a pasar por todos sus
- * paraderos y en ese orden, así que Dijkstra se aplica entre cada par de
- * paraderos consecutivos y se suman los tramos. Cambiar el orden sería un
- * problema del viajante (TSP), que es NP-difícil.
+ * Ruta optimizada de un recorrido. Dijkstra se aplica entre cada par de
+ * paraderos consecutivos y se suman los tramos
  */
 fun rutaOptimizada(g: Grafo, r: RecorridoGrafo, peso: Peso = Peso.DISTANCIA): RutaOptimizada {
     val tramos = r.paraderos.zipWithNext().mapIndexed { i, (a, b) ->
